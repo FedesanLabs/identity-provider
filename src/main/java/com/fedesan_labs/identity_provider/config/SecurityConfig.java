@@ -1,5 +1,6 @@
 package com.fedesan_labs.identity_provider.config;
 
+import com.fedesan_labs.identity_provider.admin.data.repositories.ScopeRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -9,11 +10,44 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.List;
+import java.util.Set;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    public OAuth2TokenCustomizer<JwtEncodingContext> jwtTokenCustomizer(ScopeRepository scopeRepository) {
+        return context -> {
+            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
+                return;
+            }
+
+            if (!AuthorizationGrantType.CLIENT_CREDENTIALS
+                    .equals(context.getAuthorizationGrantType())) {
+                return;
+            }
+
+            Set<String> authorizedScopes = context.getAuthorizedScopes();
+
+            List<String> audiences = scopeRepository
+                    .findDistinctAudiencesByScopeNames(authorizedScopes);
+
+            context.getClaims().audience(audiences);
+
+            context.getClaims().claim(
+                    "client_id",
+                    context.getRegisteredClient().getClientId()
+            );
+        };
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

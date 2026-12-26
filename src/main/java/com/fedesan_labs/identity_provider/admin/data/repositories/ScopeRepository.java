@@ -22,4 +22,15 @@ public interface ScopeRepository extends JpaRepository<Scope, UUID> {
     List<Scope> findAvailableScopesByNames(
             @Param("names") Set<String> names
     );
+
+    @Query("""
+        SELECT DISTINCT r.audience
+        FROM Scope s
+        JOIN s.resource r
+        WHERE s.name IN :authorizedScopes
+        AND s.enabled = true
+        """)
+    List<String> findDistinctAudiencesByScopeNames(
+            @Param("authorizedScopes") Set<String> authorizedScopes
+    );
 }
