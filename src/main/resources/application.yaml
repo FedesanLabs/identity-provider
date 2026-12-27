@@ -20,4 +20,4 @@ spring:
     baseline-on-migrate: false
     validate-on-migrate: true
     clean-disabled: true
-    out-of-order: false
+    out-of-order: true
