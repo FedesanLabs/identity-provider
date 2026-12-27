@@ -4,6 +4,10 @@ public record CreateUserRequest(
         String username,
         String password,
         String repeatedPassword,
-        String email
+        String email,
+        String firstName,
+        String lastName,
+        String idempotencyKey,
+        String applicationName
 ) {
 }

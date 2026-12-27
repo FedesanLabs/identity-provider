@@ -42,7 +42,7 @@ public class OtpServiceImpl implements OtpService {
                 LocalDateTime.now().plusMinutes(expirationMinutes)
         ));
 
-        return new OTP(code);
+        return new OTP(code, expirationMinutes);
     }
 
     @Override

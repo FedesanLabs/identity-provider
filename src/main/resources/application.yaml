@@ -1,4 +1,8 @@
 app:
+  clients:
+    notification-service:
+      paths:
+        send-notification: ${app.clients.notification-service.host}/notifications/send
   security:
     issuer: ${JWT_ISSUER}
     otp:

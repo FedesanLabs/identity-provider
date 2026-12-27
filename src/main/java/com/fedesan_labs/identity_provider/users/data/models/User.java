@@ -39,8 +39,8 @@ public class User implements UserDetails {
     @Id
     private UUID id = UUID.randomUUID();
 
-    public User(String username, String password, String email) {
-        this.profile = new Profile(email);
+    public User(String username, String password, Profile profile) {
+        this.profile = profile;
         this.username = username;
         this.password = password;
     }

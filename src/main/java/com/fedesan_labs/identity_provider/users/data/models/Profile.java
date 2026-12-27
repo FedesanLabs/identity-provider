@@ -22,7 +22,9 @@ public class Profile {
     @Id
     private UUID id = UUID.randomUUID();
 
-    public Profile(String email) {
+    public Profile(String firstName, String lastName, String email) {
+        this.firstName = firstName;
+        this.lastName = lastName;
         this.email = email;
     }
 }

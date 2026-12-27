@@ -1,0 +1,4 @@
+app:
+  clients:
+    notification-service:
+      host: https://notification-service.fedesan.com
