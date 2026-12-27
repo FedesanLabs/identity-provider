@@ -45,6 +45,14 @@ public class User implements UserDetails {
         this.password = password;
     }
 
+    public User(Profile profile, String username, String password, UserStatus status, Set<String> authorities) {
+        this.profile = profile;
+        this.username = username;
+        this.password = password;
+        this.status = status;
+        this.authorities = authorities;
+    }
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return authorities.stream()

@@ -2,9 +2,15 @@ app:
   clients:
     notification-service:
       paths:
-        send-notification: ${app.clients.notification-service.host}/notifications/send
+        send-notification: /notifications/send
   security:
     issuer: ${JWT_ISSUER}
+    bootstrap:
+      admin:
+        enabled: ${ADMIN_BOOTSTRAP_ENABLED:false}
+        username: ${ADMIN_USERNAME:admin}
+        password: ${ADMIN_PASSWORD}
+        email: ${ADMIN_EMAIL}
     otp:
       secret: ${OTP_SECRET}
       expiration-minutes: 10
@@ -30,3 +36,18 @@ spring:
     validate-on-migrate: true
     clean-disabled: true
     out-of-order: true
+  security:
+    oauth2:
+      client:
+        registration:
+          notification-service:
+            provider: fedesan-idp
+            client-id: ${IDP_CLIENT_ID}
+            client-secret: ${IDP_CLIENT_SECRET}
+            authorization-grant-type: client_credentials
+            client-authentication-method: client_secret_basic
+            scope:
+              - notifications:send
+        provider:
+          fedesan-idp:
+            token-uri: http://127.0.0.1:8081/oauth2/token

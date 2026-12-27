@@ -3,7 +3,7 @@ server:
 app:
   clients:
     notification-service:
-      host: https://dev-notification-service.fedesan.com
+      host: http://localhost:8080
   security:
     issuer: http://localhost:8081
     otp:
@@ -20,3 +20,9 @@ spring:
       name: admin
       password: "{noop}admin123"
       roles: ADMIN
+logging:
+  level:
+    org.springframework.security: TRACE
+    org.springframework.security.oauth2.client: TRACE
+    org.springframework.web.client: TRACE
+    com.fedesan_labs.identity_provider: DEBUG

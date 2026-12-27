@@ -11,6 +11,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -80,15 +81,16 @@ public class SecurityConfig {
             HttpSecurity http
     ) throws Exception {
 
-        http.oauth2AuthorizationServer(authorizationServer ->
-                http.securityMatcher(
-                        authorizationServer.getEndpointsMatcher()
-                )
-        );
+        http.oauth2AuthorizationServer(authorizationServer -> {
+            http.securityMatcher(
+                    authorizationServer.getEndpointsMatcher()
+            );
+
+            authorizationServer.oidc(Customizer.withDefaults());
+        });
 
         http.authorizeHttpRequests(auth ->
-                auth
-                        .anyRequest().authenticated()
+                auth.anyRequest().authenticated()
         );
 
         return http.build();
@@ -96,6 +98,27 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
+    public SecurityFilterChain adminSecurityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
+
+        return http
+                .securityMatcher("/admin/**")
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().hasRole("ADMIN")
+                )
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+
+    @Bean
+    @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(
             HttpSecurity http
     ) throws Exception {
@@ -103,12 +126,15 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST,"/users").permitAll()
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST, "/users"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
-                .httpBasic(Customizer.withDefaults())
+                .formLogin(Customizer.withDefaults())
                 .build();
     }
 }

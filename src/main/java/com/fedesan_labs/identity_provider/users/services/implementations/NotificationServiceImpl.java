@@ -6,9 +6,12 @@ import com.fedesan_labs.identity_provider.users.services.interfaces.Notification
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.Map;
+
+import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 
 @AllArgsConstructor
 @Component
@@ -23,6 +26,7 @@ public class NotificationServiceImpl implements NotificationService {
             notificationServiceRestClient.sendNotification(buildRequest(email, idempotencyKey, otp, expirationMinutes, applicationName, firstName));
         } catch (Exception e) {
             log.error("Error sending notification with key {}", idempotencyKey, e);
+            throw new ResponseStatusException(INTERNAL_SERVER_ERROR, "error sending OTP email");
         }
     }
 
