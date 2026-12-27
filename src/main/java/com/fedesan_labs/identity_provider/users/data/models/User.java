@@ -26,6 +26,9 @@ public class User implements UserDetails {
     private String username;
     @Column(nullable = false)
     private String password;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private UserStatus status = UserStatus.PENDING_VERIFICATION;
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
             name = "user_authorities",

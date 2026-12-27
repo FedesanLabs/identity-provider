@@ -1,6 +1,11 @@
 app:
   security:
     issuer: ${JWT_ISSUER}
+    otp:
+      secret: ${OTP_SECRET}
+      expiration-minutes: 10
+      max-attempts: 5
+      resend-cooldown: 60s
 spring:
   profiles:
     active: ${SPRING_PROFILE:local}
