@@ -15,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,6 +33,7 @@ public class UserServiceImpl implements UserService {
     private final NotificationService notificationService;
     private final UserRepository userRepository;
     private final OtpService otpService;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -94,7 +96,7 @@ public class UserServiceImpl implements UserService {
         return userRepository.saveAndFlush(
                 new User(
                         createUserRequest.username(),
-                        createUserRequest.password(),
+                        passwordEncoder.encode(createUserRequest.password()),
                         new Profile(createUserRequest.firstName(), createUserRequest.lastName(), createUserRequest.email())
                 )
         );

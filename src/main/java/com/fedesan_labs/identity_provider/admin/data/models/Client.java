@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -22,7 +23,7 @@ public class Client {
     @Column(nullable = false, unique = true, updatable = false)
     private String clientId;
 
-    @Column(nullable = false)
+    @Column
     private String clientSecret;
 
     @Column(nullable = false)
@@ -41,7 +42,17 @@ public class Client {
     )
     @Enumerated(EnumType.STRING)
     @Column(name = "grant_type", nullable = false)
+    @Setter
     private Set<GrantType> grantTypes = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+            name = "client_authentication_methods",
+            joinColumns = @JoinColumn(name = "client_id")
+    )
+    @Enumerated(EnumType.STRING)
+    @Column(name = "authentication_method", nullable = false)
+    private Set<AuthenticationMethod> authenticationMethods = new HashSet<>();
 
     @OneToMany(
             mappedBy = "client",
@@ -49,6 +60,15 @@ public class Client {
             orphanRemoval = true
     )
     private Set<ClientScope> scopes = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(
+            name = "client_redirect_uris",
+            joinColumns = @JoinColumn(name = "client_id")
+    )
+    @Column(name = "redirect_uri", nullable = false, length = 2048)
+    @Setter
+    private Set<String> redirectUris = new HashSet<>();
 
     @Column(nullable = false)
     private Long accessTokenTtl = 300L;
