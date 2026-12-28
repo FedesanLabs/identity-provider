@@ -1,8 +1,13 @@
 server:
   port: 8081
 app:
+  clients:
+    notification-service:
+      host: http://localhost:8080
   security:
     issuer: http://localhost:8081
+    otp:
+      secret: nU33m9X0I5tMGsI0FY3B/WtgnQR9CBOIkPGq1TyIgEI=
 spring:
   jpa:
     hibernate:
@@ -18,4 +23,6 @@ spring:
 logging:
   level:
     org.springframework.security: TRACE
-    org.springframework.security.oauth2.server.authorization: TRACE
+    org.springframework.security.oauth2.client: TRACE
+    org.springframework.web.client: TRACE
+    com.fedesan_labs.identity_provider: DEBUG

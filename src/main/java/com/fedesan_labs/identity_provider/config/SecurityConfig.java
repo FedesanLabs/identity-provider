@@ -1,6 +1,7 @@
 package com.fedesan_labs.identity_provider.config;
 
 import com.fedesan_labs.identity_provider.admin.data.repositories.ScopeRepository;
+import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +10,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
@@ -18,12 +20,20 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.Set;
+
+import static org.springframework.http.HttpMethod.POST;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    @Bean
+    SecureRandom secureRandom() {
+        return new SecureRandom();
+    }
 
     @Bean
     public AuthorizationServerSettings authorizationServerSettings(
@@ -72,11 +82,13 @@ public class SecurityConfig {
             HttpSecurity http
     ) throws Exception {
 
-        http.oauth2AuthorizationServer(authorizationServer ->
-                http.securityMatcher(
-                        authorizationServer.getEndpointsMatcher()
-                )
-        );
+        http.oauth2AuthorizationServer(authorizationServer -> {
+            http.securityMatcher(
+                    authorizationServer.getEndpointsMatcher()
+            );
+
+            authorizationServer.oidc(Customizer.withDefaults());
+        });
 
         http.authorizeHttpRequests(auth ->
                 auth.anyRequest().authenticated()
@@ -87,6 +99,27 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
+    public SecurityFilterChain adminSecurityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
+
+        return http
+                .securityMatcher("/admin/**")
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .anyRequest().hasRole("ADMIN")
+                )
+                .httpBasic(Customizer.withDefaults())
+                .build();
+    }
+
+    @Bean
+    @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(
             HttpSecurity http
     ) throws Exception {
@@ -94,10 +127,21 @@ public class SecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .dispatcherTypeMatchers(
+                                DispatcherType.ERROR
+                        ).permitAll()
+                        .requestMatchers(
+                                POST, "/users"
+                        ).permitAll()
+                        .requestMatchers(
+                                POST, "/users/email/verify"
+                        ).permitAll()
+                        .requestMatchers(
+                                POST, "/users/email/resend-verification-code"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
-                .httpBasic(Customizer.withDefaults())
+                .formLogin(Customizer.withDefaults())
                 .build();
     }
 }
