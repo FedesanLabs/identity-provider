@@ -1,8 +1,6 @@
 package com.fedesan_labs.identity_provider.admin.components;
 
-import com.fedesan_labs.identity_provider.admin.data.models.Client;
-import com.fedesan_labs.identity_provider.admin.data.models.ClientScope;
-import com.fedesan_labs.identity_provider.admin.data.models.Scope;
+import com.fedesan_labs.identity_provider.admin.data.models.*;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
@@ -23,6 +21,11 @@ public class ClientMapper {
                 .clientId(client.getClientId())
                 .clientName(client.getName())
                 .clientSecret(client.getClientSecret())
+                .clientAuthenticationMethods(methods ->
+                        client.getAuthenticationMethods().stream()
+                                .map(this::mapAuthenticationMethod)
+                                .forEach(methods::add)
+                )
                 .clientSecretExpiresAt(
                         client.getSecretExpiresAt() == null
                                 ? null
@@ -32,6 +35,7 @@ public class ClientMapper {
                 .clientAuthenticationMethod(
                         ClientAuthenticationMethod.CLIENT_SECRET_BASIC
                 )
+                .redirectUris(uris -> uris.addAll(client.getRedirectUris()))
                 .authorizationGrantTypes(grantTypes ->
                         client.getGrantTypes().forEach(grantType ->
                                 grantTypes.add(
@@ -47,7 +51,8 @@ public class ClientMapper {
                                 .map(ClientScope::getScope)
                                 .filter(Scope::isEnabled)
                                 .filter(scope ->
-                                        scope.getResource().isEnabled()
+                                        scope.getType() == ScopeType.OIDC ||
+                                                (scope.getResource() != null && scope.getResource().isEnabled())
                                 )
                                 .map(Scope::getName)
                                 .forEach(scopes::add)
@@ -62,5 +67,17 @@ public class ClientMapper {
                                 .build()
                 )
                 .build();
+    }
+
+    private ClientAuthenticationMethod mapAuthenticationMethod(
+            AuthenticationMethod method
+    ) {
+        return switch (method) {
+            case NONE -> ClientAuthenticationMethod.NONE;
+            case CLIENT_SECRET_BASIC ->
+                    ClientAuthenticationMethod.CLIENT_SECRET_BASIC;
+            case CLIENT_SECRET_POST ->
+                    ClientAuthenticationMethod.CLIENT_SECRET_POST;
+        };
     }
 }

@@ -1,0 +1,2 @@
+ALTER TABLE clients
+MODIFY COLUMN client_secret VARCHAR(255) NULL;

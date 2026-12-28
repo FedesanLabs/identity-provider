@@ -38,9 +38,13 @@ public class ClientServiceImpl implements ClientsService {
         validateClientId(request.clientId());
 
         List<Scope> scopes = resolveScopes(request.scopes());
+        String rawSecret = null;
+        String encodedSecret = null;
 
-        String rawSecret = clientSecretGenerator.generate();
-        String encodedSecret = passwordEncoder.encode(rawSecret);
+        if (!request.isPublic()) {
+            rawSecret = clientSecretGenerator.generate();
+            encodedSecret = passwordEncoder.encode(rawSecret);
+        }
 
         Client client = new Client(
                 request.clientId(),
@@ -50,6 +54,8 @@ public class ClientServiceImpl implements ClientsService {
         );
 
         scopes.forEach(client::grantScope);
+        client.setGrantTypes(request.grantTypes());
+        client.setRedirectUris(request.redirectUris());
 
         clientRepository.save(client);
 
