@@ -136,6 +136,9 @@ public class SecurityConfig {
                         .requestMatchers(
                                 POST, "/users/email/verify"
                         ).permitAll()
+                        .requestMatchers(
+                                POST, "/users/email/resend-verification-code"
+                        ).permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(Customizer.withDefaults())

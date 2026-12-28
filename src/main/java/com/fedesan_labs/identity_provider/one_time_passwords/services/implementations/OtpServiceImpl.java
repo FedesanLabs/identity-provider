@@ -63,12 +63,12 @@ public class OtpServiceImpl implements OtpService {
                                 oneTimePasswordRepository.save(code);
                             } else {
                                 oneTimePasswordRepository.save(code);
-                                throw new ResponseStatusException(BAD_REQUEST, "Code is not valid");
+                                throw new ResponseStatusException(BAD_REQUEST, "Inserted code is not valid");
 
                             }
                         },
                         () -> {
-                            throw new ResponseStatusException(BAD_REQUEST, "Code was not found");
+                            throw new ResponseStatusException(BAD_REQUEST, "There isn't active code for inserted email");
                         }
                 );
 

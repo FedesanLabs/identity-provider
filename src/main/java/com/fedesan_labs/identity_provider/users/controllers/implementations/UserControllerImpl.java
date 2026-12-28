@@ -2,6 +2,7 @@ package com.fedesan_labs.identity_provider.users.controllers.implementations;
 
 import com.fedesan_labs.identity_provider.users.controllers.interfaces.UserController;
 import com.fedesan_labs.identity_provider.users.controllers.requests.CreateUserRequest;
+import com.fedesan_labs.identity_provider.users.controllers.requests.ResendVerificationCodeRequest;
 import com.fedesan_labs.identity_provider.users.controllers.requests.VerifyEmailRequest;
 import com.fedesan_labs.identity_provider.users.services.interfaces.UserService;
 import lombok.AllArgsConstructor;
@@ -21,5 +22,10 @@ public class UserControllerImpl implements UserController {
     @Override
     public void verifyEmail(VerifyEmailRequest verifyEmailRequest) {
         userService.verifyUserEmail(verifyEmailRequest);
+    }
+
+    @Override
+    public void resendVerificationcode(ResendVerificationCodeRequest request) {
+        userService.resendVeritifactionCode(request);
     }
 }

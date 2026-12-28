@@ -1,6 +1,7 @@
 package com.fedesan_labs.identity_provider.users.controllers.interfaces;
 
 import com.fedesan_labs.identity_provider.users.controllers.requests.CreateUserRequest;
+import com.fedesan_labs.identity_provider.users.controllers.requests.ResendVerificationCodeRequest;
 import com.fedesan_labs.identity_provider.users.controllers.requests.VerifyEmailRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,5 +19,9 @@ public interface UserController {
     @PostMapping("/email/verify")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void verifyEmail(@RequestBody VerifyEmailRequest verifyEmailRequest);
+
+    @PostMapping("/email/resend-verification-code")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resendVerificationcode(@RequestBody ResendVerificationCodeRequest request);
 
 }

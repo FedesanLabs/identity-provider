@@ -3,6 +3,7 @@ package com.fedesan_labs.identity_provider.users.services.implementations;
 import com.fedesan_labs.identity_provider.one_time_passwords.data.dtos.OTP;
 import com.fedesan_labs.identity_provider.one_time_passwords.services.interfaces.OtpService;
 import com.fedesan_labs.identity_provider.users.controllers.requests.CreateUserRequest;
+import com.fedesan_labs.identity_provider.users.controllers.requests.ResendVerificationCodeRequest;
 import com.fedesan_labs.identity_provider.users.controllers.requests.VerifyEmailRequest;
 import com.fedesan_labs.identity_provider.users.data.models.Profile;
 import com.fedesan_labs.identity_provider.users.data.models.User;
@@ -39,9 +40,7 @@ public class UserServiceImpl implements UserService {
 
         try {
             User user = createAndSaveUser(createUserRequest);
-            OTP otp = otpService.createOtp(EMAIL_VERITIFACTION, user);
-            Profile profile = user.getProfile();
-            notificationService.sendEmail(profile.getEmail(), createUserRequest.idempotencyKey(), otp.code, otp.expirationMinutes, createUserRequest.applicationName(), profile.getFirstName());
+            createAndSendOtp(createUserRequest.idempotencyKey(), createUserRequest.applicationName(), user);
         } catch (DataIntegrityViolationException e) {
             log.error("Duplicated data", e);
             throw new ResponseStatusException(CONFLICT, getDuplicatedDataErrorMessage(e));
@@ -53,9 +52,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void verifyUserEmail(VerifyEmailRequest verifyEmailRequest) {
-        getUserByEmail(verifyEmailRequest)
+        getUserByEmail(verifyEmailRequest.email())
                 .ifPresentOrElse(
-                        user -> validateOtp(verifyEmailRequest, user),
+                        user -> {
+                            validateOtp(verifyEmailRequest, user);
+                            user.activate();
+                            userRepository.save(user);
+                        },
                         () -> {
                             throw new ResponseStatusException(
                                     NOT_FOUND, "Email does not exist"
@@ -64,16 +67,31 @@ public class UserServiceImpl implements UserService {
                 );
     }
 
+    @Override
+    public void resendVeritifactionCode(ResendVerificationCodeRequest request) {
+        getUserByEmail(request.email())
+                .ifPresentOrElse(
+                        user -> createAndSendOtp(request.idempotencyKey(), request.applicationName(), user),
+                        () -> { throw new ResponseStatusException(NOT_FOUND, "Email does not exists"); }
+                );
+    }
+
+    private void createAndSendOtp(String idempotencyKey, String applicationName, User user) {
+        OTP otp = otpService.createOtp(EMAIL_VERITIFACTION, user);
+        Profile profile = user.getProfile();
+        notificationService.sendEmail(profile.getEmail(), idempotencyKey, otp.code, otp.expirationMinutes, applicationName, profile.getFirstName());
+    }
+
     private void validateOtp(VerifyEmailRequest verifyEmailRequest, User user) {
         otpService.validateOtp(verifyEmailRequest.code(), user);
     }
 
-    private Optional<User> getUserByEmail(VerifyEmailRequest verifyEmailRequest) {
-        return userRepository.findByProfile_email(verifyEmailRequest.email());
+    private Optional<User> getUserByEmail(String email) {
+        return userRepository.findByProfile_email(email);
     }
 
     private User createAndSaveUser(CreateUserRequest createUserRequest) {
-        return userRepository.save(
+        return userRepository.saveAndFlush(
                 new User(
                         createUserRequest.username(),
                         createUserRequest.password(),

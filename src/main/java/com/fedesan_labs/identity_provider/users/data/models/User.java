@@ -69,4 +69,8 @@ public class User implements UserDetails {
     public String getUsername() {
         return this.username;
     }
+
+    public void activate() {
+        this.status = UserStatus.ACTIVE;
+    }
 }
