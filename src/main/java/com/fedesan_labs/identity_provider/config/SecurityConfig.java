@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -24,6 +23,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Set;
+
+import static org.springframework.http.HttpMethod.POST;
 
 @Configuration
 @EnableWebSecurity
@@ -130,7 +131,10 @@ public class SecurityConfig {
                                 DispatcherType.ERROR
                         ).permitAll()
                         .requestMatchers(
-                                HttpMethod.POST, "/users"
+                                POST, "/users"
+                        ).permitAll()
+                        .requestMatchers(
+                                POST, "/users/email/verify"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

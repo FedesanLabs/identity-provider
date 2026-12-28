@@ -26,7 +26,6 @@ public class NotificationServiceRestClient extends BaseIdpRestClient {
 
     public void sendNotification(SendEmailRequest request) {
         try {
-
             post(
                     request,
                     URI.create(sendEmailPath)

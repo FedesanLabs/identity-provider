@@ -3,6 +3,7 @@ package com.fedesan_labs.identity_provider.users.services.implementations;
 import com.fedesan_labs.identity_provider.one_time_passwords.data.dtos.OTP;
 import com.fedesan_labs.identity_provider.one_time_passwords.services.interfaces.OtpService;
 import com.fedesan_labs.identity_provider.users.controllers.requests.CreateUserRequest;
+import com.fedesan_labs.identity_provider.users.controllers.requests.VerifyEmailRequest;
 import com.fedesan_labs.identity_provider.users.data.models.Profile;
 import com.fedesan_labs.identity_provider.users.data.models.User;
 import com.fedesan_labs.identity_provider.users.data.repositories.UserRepository;
@@ -16,6 +17,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
 
 import static com.fedesan_labs.identity_provider.one_time_passwords.data.models.OneTimePasswordPurpose.EMAIL_VERITIFACTION;
 import static org.springframework.http.HttpStatus.*;
@@ -46,6 +49,27 @@ public class UserServiceImpl implements UserService {
             log.error("Error creating user", e);
             throw new ResponseStatusException(INTERNAL_SERVER_ERROR, "Error creating user");
         }
+    }
+
+    @Override
+    public void verifyUserEmail(VerifyEmailRequest verifyEmailRequest) {
+        getUserByEmail(verifyEmailRequest)
+                .ifPresentOrElse(
+                        user -> validateOtp(verifyEmailRequest, user),
+                        () -> {
+                            throw new ResponseStatusException(
+                                    NOT_FOUND, "Email does not exist"
+                            );
+                        }
+                );
+    }
+
+    private void validateOtp(VerifyEmailRequest verifyEmailRequest, User user) {
+        otpService.validateOtp(verifyEmailRequest.code(), user);
+    }
+
+    private Optional<User> getUserByEmail(VerifyEmailRequest verifyEmailRequest) {
+        return userRepository.findByProfile_email(verifyEmailRequest.email());
     }
 
     private User createAndSaveUser(CreateUserRequest createUserRequest) {

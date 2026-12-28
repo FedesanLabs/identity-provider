@@ -6,5 +6,5 @@ import com.fedesan_labs.identity_provider.users.data.models.User;
 
 public interface OtpService {
     OTP createOtp(OneTimePasswordPurpose purpose, User user);
-    void validateOtp(OTP otp);
+    void validateOtp(String otp, User user);
 }
